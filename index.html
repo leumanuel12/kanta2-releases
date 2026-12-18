@@ -76,12 +76,8 @@
   .hero .fine { margin-top: 16px; font-size: 0.875rem; color: var(--muted); }
 
   /* Stage mock */
-  .stage { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background:
-      radial-gradient(120% 90% at 20% 10%, #3a1410 0%, transparent 55%),
-      radial-gradient(90% 80% at 90% 100%, #10203f 0%, transparent 60%),
-      var(--stage);
-    box-shadow: 0 30px 80px -30px #000, 0 0 0 1px var(--divider); }
-  .stage::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 60px, #ffffff05 60px 120px); }
+  .stage { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--stage); }
+  .stage .art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .codes { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 6px; z-index: 1; font: 700 0.75rem/1 var(--heading); letter-spacing: .02em; }
   .codes span { padding: 5px 7px; border-radius: 6px; color: #fff; box-shadow: inset 0 0 0 1.5px var(--queue-blue); }
   .codes .now { background: rgba(255,255,255,.5); color: var(--queue-blue); box-shadow: none; }
@@ -124,9 +120,15 @@
   .details p { color: var(--muted); font-size: 0.9875rem; }
 
   .cta { text-align: center; }
-  .cta .card { padding: clamp(32px, 6vw, 56px); background: linear-gradient(160deg, #2a1512, var(--surface) 55%); }
-  .cta h2 { font-size: clamp(1.75rem, 3.4vw, 2.375rem); }
-  .cta p { color: var(--muted); margin: 14px auto 28px; max-width: 34em; }
+  .cta .card { position: relative; overflow: hidden; padding: clamp(40px, 6vw, 64px) clamp(24px, 5vw, 56px); background: var(--primary); }
+  .cta .card > * { position: relative; }
+  .cta .art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cta h2 { font-size: clamp(1.75rem, 3.4vw, 2.375rem); color: #fff; }
+  .cta p { color: #FBE3DF; margin: 14px auto 28px; max-width: 34em; }
+  .cta .btn-accent { background: var(--accent); color: var(--bg); }
+  .cta .btn-accent:hover { background: #fff6c4; }
+  .cta .btn-dark { background: var(--bg); color: var(--text); }
+  .cta .btn-dark:hover { background: var(--raised); }
   .cta .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 
   footer { padding: 40px 0 56px; color: var(--muted); font-size: 0.875rem; border-top: 1px solid var(--divider); }
@@ -169,6 +171,25 @@
       </div>
 
       <div class="stage" role="img" aria-label="Kanta2 karaoke stage with song codes and highlighted lyrics">
+        <svg class="art" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <polygon points="70,0 130,0 400,400 170,400" fill="#F7EEAB" opacity=".07"/>
+          <polygon points="510,0 570,0 470,400 240,400" fill="#F7EEAB" opacity=".07"/>
+          <rect x="0" y="300" width="640" height="100" fill="#1E2024"/>
+          <ellipse cx="320" cy="300" rx="230" ry="26" fill="#2D3035"/>
+          <circle cx="560" cy="250" r="64" fill="#B02010"/>
+          <circle cx="560" cy="250" r="40" fill="#101114"/>
+          <circle cx="560" cy="250" r="14" fill="#F7EEAB"/>
+          <g fill="#F7EEAB">
+            <path d="M104 214v-60l40-10v52a13 13 0 1 1-8-12v-28l-24 6v44a13 13 0 1 1-8-12z"/>
+          </g>
+          <g fill="#B02010">
+            <path d="M226 128v-40l6-1v34a10 10 0 1 1-6-9z" />
+          </g>
+          <circle cx="470" cy="120" r="6" fill="#064BC1"/>
+          <circle cx="60" cy="96" r="4" fill="#F1F3F5"/>
+          <circle cx="400" cy="70" r="3" fill="#F1F3F5"/>
+          <rect x="300" y="150" width="10" height="10" fill="#064BC1" transform="rotate(45 305 155)"/>
+        </svg>
         <div class="codes" aria-hidden="true"><span class="now">000123</span><span>004817</span><span>021560</span><span class="more">+3</span></div>
         <div class="lyrics" aria-hidden="true">
           <div><span class="sung">Sing a little </span>louder</div>
@@ -301,14 +322,22 @@
   <section class="cta">
     <div class="wrap">
       <div class="card">
+        <svg class="art" viewBox="0 0 1000 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="-20" cy="360" r="150" fill="#8E190B"/>
+          <circle cx="1010" cy="10" r="120" fill="#8E190B"/>
+          <circle cx="1010" cy="10" r="60" fill="#F7EEAB" opacity=".9"/>
+          <circle cx="120" cy="70" r="8" fill="#F7EEAB"/>
+          <circle cx="880" cy="290" r="5" fill="#F1F3F5"/>
+          <path d="M860 250v-60l40-10v52a13 13 0 1 1-8-12v-28l-24 6v44a13 13 0 1 1-8-12z" fill="#17191C"/>
+        </svg>
         <h2>Ready to sing?</h2>
         <p>Download Kanta2 on your Android phone, allow the install when Android asks, and import your first song.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/leumanuel12/kanta2-releases/releases/latest/download/Kanta2.apk">
+          <a class="btn btn-accent" href="https://github.com/leumanuel12/kanta2-releases/releases/latest/download/Kanta2.apk">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
             Download the Android APK
           </a>
-          <a class="btn btn-quiet" href="https://github.com/leumanuel12/kanta2-releases/releases">Release notes and older versions</a>
+          <a class="btn btn-dark" href="https://github.com/leumanuel12/kanta2-releases/releases">Release notes and older versions</a>
         </div>
       </div>
     </div>
