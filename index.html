@@ -104,6 +104,14 @@
   .card h3 { font-size: 1.125rem; margin-bottom: 8px; }
   .card p { color: var(--muted); font-size: 0.9875rem; }
 
+  .shots-wide { margin: 0 0 24px; }
+  .shots-wide img { display: block; width: 100%; height: auto; border-radius: 16px; border: 8px solid #0B0C0E; background: #0B0C0E; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  @media (max-width: 900px) { .shots { grid-template-columns: repeat(2, 1fr); } }
+  figure { margin: 0; }
+  .shots img { display: block; width: 100%; height: auto; border-radius: 22px; border: 8px solid #0B0C0E; background: #0B0C0E; }
+  figcaption { margin-top: 14px; color: var(--muted); font-size: 0.9375rem; }
+  figcaption strong { display: block; font-family: var(--heading); font-weight: 700; color: var(--text); margin-bottom: 2px; }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; counter-reset: step; }
   .steps li { counter-increment: step; display: grid; grid-template-columns: 48px 1fr; gap: 20px; background: var(--surface); border-radius: 12px; padding: 24px; }
   .steps li::before { content: counter(step); width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff; font: 800 1.0625rem/40px var(--heading); text-align: center; }
@@ -146,6 +154,7 @@
     <a href="#top" aria-label="Kanta2 home"><img src="site-assets/kanta2.png" alt="Kanta2" width="92" height="30"></a>
     <nav aria-label="Main">
       <a href="#features">Features</a>
+      <a href="#screens">Screens</a>
       <a href="#how">How it works</a>
       <a href="#details">Details</a>
       <a class="btn btn-primary" href="https://github.com/leumanuel12/kanta2-releases/releases/latest/download/Kanta2.apk">Download</a>
@@ -241,7 +250,38 @@
     </div>
   </section>
 
-  <section id="how">
+  <section id="screens">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>See it in action</h2>
+        <p>Screens from the Android app, with original demo songs.</p>
+      </div>
+      <figure class="shots-wide">
+        <img src="site-assets/screens/player-landscape.png" width="1200" height="476" loading="lazy" alt="Kanta2 in landscape: highlighted lyrics on the stage beside the player, library and search">
+        <figcaption><strong>Landscape stage</strong>Lyrics on the left, your library and queue on the right. Drag the divider to resize.</figcaption>
+      </figure>
+      <div class="shots">
+        <figure>
+          <img src="site-assets/screens/player-portrait.png" width="540" height="1136" loading="lazy" alt="Kanta2 player with the sung part of a lyric line in yellow and upcoming song codes across the top">
+          <figcaption><strong>Sing along</strong>The sung part of each line turns yellow. Upcoming codes sit above the lyrics.</figcaption>
+        </figure>
+        <figure>
+          <img src="site-assets/screens/reserved.png" width="540" height="1136" loading="lazy" alt="Reserved tab listing queued songs with drag handles and remove buttons">
+          <figcaption><strong>Reserved</strong>Drag the handle to reorder, or tap × to remove a turn.</figcaption>
+        </figure>
+        <figure>
+          <img src="site-assets/screens/studio.png" width="540" height="1136" loading="lazy" alt="Song studio with playback position, Mark line button and timed lyrics">
+          <figcaption><strong>Studio</strong>Play the preview and tap Mark line as each lyric begins.</figcaption>
+        </figure>
+        <figure>
+          <img src="site-assets/screens/pack-import.png" width="540" height="1136" loading="lazy" alt="Song pack preview listing eight selected songs and an Import 8 songs button">
+          <figcaption><strong>ZIP song packs</strong>Preview a pack and choose the songs to import.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="how">
     <div class="wrap">
       <div class="section-head">
         <h2>How it works</h2>
@@ -276,7 +316,7 @@
     </div>
   </section>
 
-  <section class="alt" id="details">
+  <section id="details">
     <div class="wrap">
       <div class="section-head">
         <h2>The details</h2>
