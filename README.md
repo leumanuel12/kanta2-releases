@@ -1,6 +1,6 @@
 # Kanta2
 
-**[Download Kanta2 for Android (APK)](https://github.com/leumanuel12/kanta2-releases/releases/latest/download/Kanta2.apk)** · [Release notes and older versions](https://github.com/leumanuel12/kanta2-releases/releases)
+**[Download Kanta2 for Android (APK)](https://github.com/leumanuel12/kanta2-releases/releases/latest/download/Kanta2.apk)** · [Release notes and older versions](https://github.com/leumanuel12/kanta2-releases/releases) · [Website](https://leumanuel12.github.io/kanta2-releases/)
 
 Kanta2 turns your Android phone into an offline karaoke player. Bring your own MIDI or KAR songs, follow the highlighted lyrics on screen, and let everyone queue their next song while the music keeps playing. You can add your own videos as a muted background.
 

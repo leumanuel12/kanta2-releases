@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanta2 · Offline karaoke for Android</title>
+<meta name="description" content="Kanta2 (pronounced “Kanta-kanta”) is a personal, offline karaoke app for Android. Bring your own MIDI or KAR songs, follow highlighted lyrics and queue the next singer.">
+<meta name="theme-color" content="#17191C">
+<meta property="og:title" content="Kanta2 · Offline karaoke for Android">
+<meta property="og:description" content="A personal, offline karaoke app for friends and family. Bring your own MIDI or KAR songs.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B02010'/%3E%3Cpath d='M26 46a7 7 0 1 1-4-6.3V16l22-5v28a7 7 0 1 1-4-6.3V20l-14 3.2z' fill='%23F7EEAB'/%3E%3C/svg%3E">
+<style>
+  @font-face { font-family: "Manrope"; font-weight: 700; font-display: swap; src: url("site-assets/fonts/Manrope_700Bold.ttf") format("truetype"); }
+  @font-face { font-family: "Manrope"; font-weight: 800; font-display: swap; src: url("site-assets/fonts/Manrope_800ExtraBold.ttf") format("truetype"); }
+  @font-face { font-family: "Open Sans"; font-weight: 400; font-display: swap; src: url("site-assets/fonts/OpenSans_400Regular.ttf") format("truetype"); }
+  @font-face { font-family: "Open Sans"; font-weight: 600; font-display: swap; src: url("site-assets/fonts/OpenSans_600SemiBold.ttf") format("truetype"); }
+
+  :root {
+    --primary: #B02010;
+    --primary-hover: #C42A18;
+    --accent: #F7EEAB;
+    --stage: #101114;
+    --bg: #17191C;
+    --surface: #23262A;
+    --raised: #2D3035;
+    --text: #F1F3F5;
+    --muted: #AEB4BC;
+    --divider: #FFFFFF14;
+    --lyric-outline: #0000FF;
+    --lyric-sung: #FFFF00;
+    --queue-blue: #064BC1;
+    --heading: "Manrope", system-ui, sans-serif;
+    --body: "Open Sans", system-ui, sans-serif;
+    --inset: clamp(16px, 5vw, 48px);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 1.0625rem/1.65 var(--body); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, .btn, nav { font-family: var(--heading); font-weight: 700; }
+  h1, h2, h3 { line-height: 1.2; margin: 0; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  a { color: var(--accent); }
+  a:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--inset); }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 16px; top: 16px; background: var(--raised); padding: 8px 12px; z-index: 10; }
+
+  /* Header */
+  header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--divider); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+  header.top img { height: 30px; width: auto; display: block; }
+  nav { display: flex; gap: 4px; align-items: center; font-size: 0.9375rem; }
+  nav a { color: var(--muted); text-decoration: none; padding: 10px 12px; border-radius: 8px; }
+  nav a:hover { color: var(--text); background: var(--surface); }
+  nav .btn { padding: 0 16px; min-height: 40px; font-size: 0.9375rem; }
+  @media (max-width: 640px) { nav a:not(.btn) { display: none; } }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 8px; text-decoration: none; font-size: 1rem; transition: background .15s; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-quiet { background: var(--raised); color: var(--text); }
+  .btn-quiet:hover { background: #383c42; }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+
+  /* Hero */
+  .hero { padding: clamp(48px, 9vw, 104px) 0 clamp(56px, 8vw, 96px); }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(32px, 6vw, 72px); align-items: center; }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: 1fr; } }
+  .eyebrow { font-family: var(--heading); font-size: 0.8125rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+  .hero h1 { font-size: clamp(2.4rem, 5.4vw, 3.75rem); font-weight: 800; letter-spacing: -0.02em; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .lede { margin-top: 20px; font-size: 1.1875rem; color: var(--muted); max-width: 34em; }
+  .hero .actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero .fine { margin-top: 16px; font-size: 0.875rem; color: var(--muted); }
+
+  /* Stage mock */
+  .stage { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background:
+      radial-gradient(120% 90% at 20% 10%, #3a1410 0%, transparent 55%),
+      radial-gradient(90% 80% at 90% 100%, #10203f 0%, transparent 60%),
+      var(--stage);
+    box-shadow: 0 30px 80px -30px #000, 0 0 0 1px var(--divider); }
+  .stage::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, transparent 0 60px, #ffffff05 60px 120px); }
+  .codes { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 6px; z-index: 1; font: 700 0.75rem/1 var(--heading); letter-spacing: .02em; }
+  .codes span { padding: 5px 7px; border-radius: 6px; color: #fff; box-shadow: inset 0 0 0 1.5px var(--queue-blue); }
+  .codes .now { background: rgba(255,255,255,.5); color: var(--queue-blue); box-shadow: none; }
+  .codes .more { background: var(--queue-blue); box-shadow: none; }
+  .lyrics { position: absolute; left: 0; right: 0; bottom: 16%; z-index: 1; text-align: center; font: 800 clamp(1.05rem, 2.6vw, 1.6rem)/1.45 var(--heading); }
+  .lyrics div { color: #fff; -webkit-text-stroke: 4px var(--lyric-outline); paint-order: stroke fill; text-shadow: 0 2px 10px #000b; }
+  .lyrics .sung { color: var(--lyric-sung); }
+  .stage-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: #ffffff22; z-index: 1; }
+  .stage-bar i { display: block; height: 100%; width: 42%; background: var(--primary); }
+
+  /* Sections */
+  section { padding: clamp(56px, 8vw, 96px) 0; }
+  section.alt { background: #1b1d21; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+  .section-head { max-width: 40em; margin-bottom: 40px; }
+  .section-head h2 { font-size: clamp(1.75rem, 3.4vw, 2.375rem); letter-spacing: -0.01em; }
+  .section-head p { margin-top: 12px; color: var(--muted); }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .features { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .features { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border-radius: 12px; padding: 24px; }
+  .tile { width: 44px; height: 44px; border-radius: 10px; background: var(--primary); display: grid; place-items: center; margin-bottom: 16px; }
+  .tile svg { width: 22px; height: 22px; stroke: var(--text); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { font-size: 1.125rem; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 0.9875rem; }
+
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; counter-reset: step; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 48px 1fr; gap: 20px; background: var(--surface); border-radius: 12px; padding: 24px; }
+  .steps li::before { content: counter(step); width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff; font: 800 1.0625rem/40px var(--heading); text-align: center; }
+  .steps h3 { font-size: 1.125rem; margin-bottom: 6px; }
+  .steps p { color: var(--muted); }
+  .steps p + p { margin-top: 8px; }
+  code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .9em; background: var(--raised); color: var(--accent); padding: 2px 6px; border-radius: 6px; }
+  strong { color: var(--text); font-weight: 600; }
+
+  .details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; }
+  @media (max-width: 760px) { .details { grid-template-columns: 1fr; } }
+  .details div { padding: 22px 0; border-top: 1px solid var(--divider); }
+  .details h3 { font-size: 1.0625rem; margin-bottom: 8px; }
+  .details p { color: var(--muted); font-size: 0.9875rem; }
+
+  .cta { text-align: center; }
+  .cta .card { padding: clamp(32px, 6vw, 56px); background: linear-gradient(160deg, #2a1512, var(--surface) 55%); }
+  .cta h2 { font-size: clamp(1.75rem, 3.4vw, 2.375rem); }
+  .cta p { color: var(--muted); margin: 14px auto 28px; max-width: 34em; }
+  .cta .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+  footer { padding: 40px 0 56px; color: var(--muted); font-size: 0.875rem; border-top: 1px solid var(--divider); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; }
+  footer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a href="#top" aria-label="Kanta2 home"><img src="site-assets/kanta2.png" alt="Kanta2" width="92" height="30"></a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#details">Details</a>
+      <a class="btn btn-primary" href="https://github.com/leumanuel12/kanta2-releases/releases/latest/download/Kanta2.apk">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Offline karaoke for Android</p>
+        <h1>Sing along anywhere with <em>Kanta2</em></h1>
+        <p class="lede">Kanta2 (pronounced “Kanta-kanta”) is a personal, offline mobile karaoke app for friends and family. Bring your own MIDI or KAR songs, follow the highlighted lyrics and let everyone queue up their next turn.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/leumanuel12/kanta2-releases/releases/latest/download/Kanta2.apk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+            Download the Android APK
+          </a>
+          <a class="btn btn-quiet" href="https://github.com/leumanuel12/kanta2-releases#readme">Getting started</a>
+        </div>
+        <p class="fine">Free under the MIT License · Android only · Works without internet</p>
+      </div>
+
+      <div class="stage" role="img" aria-label="Kanta2 karaoke stage with song codes and highlighted lyrics">
+        <div class="codes" aria-hidden="true"><span class="now">000123</span><span>004817</span><span>021560</span><span class="more">+3</span></div>
+        <div class="lyrics" aria-hidden="true">
+          <div><span class="sung">Sing a little </span>louder</div>
+          <div>Make this moment yours</div>
+        </div>
+        <div class="stage-bar" aria-hidden="true"><i></i></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="alt" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Everything for a night of karaoke</h2>
+        <p>Each song is a single Standard MIDI File with optional embedded lyrics. Everything stays on your phone.</p>
+      </div>
+      <div class="features">
+        <div class="card">
+          <div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <h3>Offline MIDI and KAR playback</h3>
+          <p>Import .kar, .mid or .midi files and play them without a connection.</p>
+        </div>
+        <div class="card">
+          <div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+          <h3>Local song library</h3>
+          <p>Search by title, artist or six-digit code and edit your library at any time.</p>
+        </div>
+        <div class="card">
+          <div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+          <h3>Reservations and history</h3>
+          <p>Queue songs while the music plays, reorder them and revisit your latest 50 plays.</p>
+        </div>
+        <div class="card">
+          <div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></div>
+          <h3>Independent background video</h3>
+          <p>Add your own muted videos. They keep playing even when the song is paused.</p>
+        </div>
+        <div class="card">
+          <div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>Studio lyric timing</h3>
+          <p>Play a preview and tap Mark line as each lyric begins, or type timestamps directly.</p>
+        </div>
+        <div class="card">
+          <div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8v13H3V8M1 3h22v5H1zM10 12h4"/></svg></div>
+          <h3>ZIP song packs</h3>
+          <p>Preview a pack, pick the songs you want and choose how to handle matching codes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How it works</h2>
+        <p>The app starts with an empty library. Bring at least one karaoke file to try it.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <div>
+            <h3>Import your songs</h3>
+            <p>Use <strong>Media</strong> to import a .kar, .mid or .midi file and an optional background video. For a collection, choose <strong>Import ZIP song pack</strong>.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Play or reserve</h3>
+            <p>When the player and queue are empty, tap <strong>Play</strong> beside a song in Library or History to start its intro. Otherwise tap <strong>Reserve</strong> to add a song. Reserved stays red until the last copy leaves the queue. Tap it and confirm with <strong>Reserve Again</strong> to add another copy at the end.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Time the lyrics</h3>
+            <p>Edit a timestamp directly, for example <code>[00:12.50] Sing along</code>, or tap a lyric and check the Next label. Tap or drag the preview timeline, then press <strong>Mark line</strong> when the lyric begins. Undo mark restores the previous timestamp. Confirm <strong>Save song</strong> to keep your changes.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Find and organize</h3>
+            <p>Search by title, artist or six-digit code. In Reserved, drag the three-line handle up or down to reorder a song. Tap <strong>×</strong> and confirm to remove just that reservation.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="alt" id="details">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The details</h2>
+        <p>Small touches that keep the party going.</p>
+      </div>
+      <div class="details">
+        <div>
+          <h3>Video that keeps playing</h3>
+          <p>Tap the video to pause or resume the current song, including in full screen. The muted background keeps playing. After minimizing the app, the video resumes when you return.</p>
+        </div>
+        <div>
+          <h3>Queue at a glance</h3>
+          <p>The video shows the current song code and upcoming reservations. A blue +N badge counts reservations that did not fit. Reserved (2) means two turns are still queued for that song.</p>
+        </div>
+        <div>
+          <h3>A keyboard built for searching</h3>
+          <p>In either orientation, tap the search field or its keyboard icon to open the custom keyboard. Tap the icon again, Done or Android Back to hide it and keep your search.</p>
+        </div>
+        <div>
+          <h3>Studio follows along</h3>
+          <p>Studio scrolls to the active lyric during playback. Tap a timed line to pause and jump to its start for editing.</p>
+        </div>
+        <div>
+          <h3>Duplicates handled your way</h3>
+          <p>For a matching song title, choose Add to keep another copy with a new code or Skip to leave it out. In ZIP packs, choose Skip, New code or Replace for matching codes.</p>
+        </div>
+        <div>
+          <h3>History you control</h3>
+          <p>History keeps the latest 50 plays on this device, including repeats. Clear History and Clear Queue ask for confirmation first.</p>
+        </div>
+        <div>
+          <h3>Safe library cleanup</h3>
+          <p>In Edit library, delete one song or select several. Deletion removes Kanta2 copies, lyric edits and reservations. Original files on your device stay intact.</p>
+        </div>
+        <div>
+          <h3>Stays up to date</h3>
+          <p>The launch screen shows the installed version. When you are online, Kanta2 lets you know about a newer APK. Offline startup skips the notice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap">
+      <div class="card">
+        <h2>Ready to sing?</h2>
+        <p>Download Kanta2 on your Android phone, allow the install when Android asks, and import your first song.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/leumanuel12/kanta2-releases/releases/latest/download/Kanta2.apk">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+            Download the Android APK
+          </a>
+          <a class="btn btn-quiet" href="https://github.com/leumanuel12/kanta2-releases/releases">Release notes and older versions</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Kanta2 · Offline karaoke for friends and family</span>
+    <ul>
+      <li><a href="https://github.com/leumanuel12/kanta2-releases#readme">Getting started</a></li>
+      <li><a href="https://github.com/leumanuel12/kanta2-releases/blob/main/TERMS.md">Terms</a></li>
+      <li><a href="https://github.com/leumanuel12/kanta2-releases/blob/main/LICENSE">MIT License</a></li>
+      <li><a href="https://github.com/leumanuel12/kanta2-releases/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
